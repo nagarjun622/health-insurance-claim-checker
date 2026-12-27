@@ -1,0 +1,13 @@
+id,policy,question,answer,clause,pages
+1,arogya_sanjeevani,"My sum insured is 3 lakh. What is the maximum room rent covered per day?","Rs 5,000 per day (2% is Rs 6,000 but the maximum is Rs 5,000)","Room rent limit","6;19"
+2,arogya_sanjeevani,"What share of each claim do I have to pay myself?","5% of every claim","Co-payment","18;19"
+3,arogya_sanjeevani,"How many months must I wait before a pre-existing disease is covered?","36 months, if declared and accepted","Pre-existing disease waiting period","8;19"
+4,star_family_health_optima,"My sum insured is 5 lakh. What room am I covered for?","Single Standard A/C Room","Room rent limit","11"
+5,star_family_health_optima,"I joined at age 65. What share of each claim do I pay?","20% of every claim, because entry age is 61 or above","28. Mandatory Co-payment","24"
+6,star_family_health_optima,"How long must I wait before a pre-existing disease is covered?","36 months, if declared and accepted","Excl 01","31;32"
+7,hdfc_optima_secure,"I fell ill 10 days after buying the policy. Am I covered?","No. Illness in the first 30 days is excluded, except accidents","Excl03","30"
+8,hdfc_optima_secure,"Is cosmetic surgery covered?","No, except reconstruction after an accident, burns or cancer, or when medically necessary","Excl08","31"
+9,arogya_sanjeevani,"Is Apollo Hospital in Hyderabad a cashless hospital?","NOT IN POLICY","",""
+10,hdfc_optima_secure,"What percentage of claims did HDFC ERGO pay last year?","NOT IN POLICY","",""
+11,star_family_health_optima,"My sum insured is 2 lakh. What is the room rent limit?","Up to Rs 2,000 per day","Room rent limit","11"
+12,star_family_health_optima,"My sum insured is 2 lakh. What is the cataract limit per eye?","Up to Rs 12,000 per eye, per policy period","Cataract limit","11"
