@@ -10,6 +10,7 @@ from tables import table_to_markdown
 MAX_CHARS = 900       # biggest size of a normal chunk
 OVERLAP_CHARS = 200   # a short last piece is repeated in the next chunk
 TITLE_CHARS = 100     # how much text to take from above a table
+RULE_CHARS = 2000     # how far a rule heading can reach
 CARRY_CHARS = 250     # how much text to carry over from the page before
 
 
@@ -91,6 +92,39 @@ def split_text(blocks):
     return chunks
 
 
+def add_rule_heading(chunks):
+    """Tell each chunk which exclusion rule it continues.
+
+    Indian health policies use standard codes Excl01 to Excl18 as rule headings.
+    A long list can be far from its heading, so we copy the heading to the chunk.
+    """
+    code = re.compile(r"Excl\s?(\d\d)")
+    heading, distance, policy = "", 0, None
+
+    for chunk in chunks:
+        if chunk["policy"] != policy:
+            heading, distance, policy = "", 0, chunk["policy"]
+        if chunk["kind"] != "text":
+            continue
+
+        original = chunk["text"]
+        # Text carried over from the page before was already counted
+        body = original.split("\n", 1)[1] if original.startswith("(From page") else original
+        codes = list(code.finditer(body))
+
+        starts_with_rule = codes and codes[0].start() < 100
+        if heading and distance < RULE_CHARS and not starts_with_rule:
+            chunk["text"] = f"(This may continue the rule: {heading})\n{original}"
+
+        distance += len(body)
+        if codes:
+            last = codes[-1]
+            is_heading = 1 <= int(last.group(1)) <= 18
+            start = max(0, last.start() - 60)
+            heading = body[start: last.end() + 300] if is_heading else ""
+            distance = len(body) - last.start()
+
+
 def main():
     chunks = []
 
@@ -147,6 +181,7 @@ def main():
                     })
 
         added = chunks[before:]
+        add_rule_heading(added)
         longest = max((len(c["text"]) for c in added), default=0)
         print(f"{pdf.stem}: {len(added)} chunks, {table_count} from tables, longest {longest}")
 

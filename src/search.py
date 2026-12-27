@@ -98,7 +98,7 @@ MODES = {
 }
 
 
-def search(question, policy, top_k=8, mode="combined"):
+def search(question, policy, top_k=8, mode="rerank"):
     results = MODES[mode](question, policy)[:top_k]
     return [{**chunks[i], "score": score} for i, score in results]
 
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         sys.exit('Use it like this: python src\\search.py star_family_health_optima "your question"')
 
-    mode = sys.argv[3] if len(sys.argv) == 4 else "combined"
+    mode = sys.argv[3] if len(sys.argv) == 4 else "rerank"
     for rank, r in enumerate(search(sys.argv[2], sys.argv[1], mode=mode), start=1):
         print(f"\n--- {rank}. page {r['page']} ({r['kind']}) score {r['score']:.2f} ---")
         print(r["text"][:500])
