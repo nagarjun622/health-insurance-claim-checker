@@ -68,11 +68,25 @@ def hybrid_search(question, policy):
     return sorted(points.items(), key=lambda item: -item[1])
 
 
-def rerank_search(question, policy):
+def rerank_search(question, policy, candidates=None):
     """A second model reads the question with each chunk, then sorts them again."""
-    ids = [i for i, _ in hybrid_search(question, policy)]
+    ids = [i for i, _ in candidates or hybrid_search(question, policy)]
     scores = reranker.predict([(question, chunks[i]["text"]) for i in ids])
     return sorted(zip(ids, map(float, scores)), key=lambda item: -item[1])
+
+
+def combined_search(question, policy):
+    """Take turns between rerank and hybrid, because each finds rules the other misses."""
+    hybrid = hybrid_search(question, policy)
+    reranked = rerank_search(question, policy, hybrid)
+
+    results, used = [], set()
+    for pair in zip(reranked, hybrid):
+        for i, score in pair:
+            if i not in used:
+                used.add(i)
+                results.append((i, score))
+    return results
 
 
 MODES = {
@@ -80,10 +94,11 @@ MODES = {
     "keyword": keyword_search,
     "hybrid": hybrid_search,
     "rerank": rerank_search,
+    "combined": combined_search,
 }
 
 
-def search(question, policy, top_k=5, mode="rerank"):
+def search(question, policy, top_k=8, mode="combined"):
     results = MODES[mode](question, policy)[:top_k]
     return [{**chunks[i], "score": score} for i, score in results]
 
@@ -92,7 +107,7 @@ if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         sys.exit('Use it like this: python src\\search.py star_family_health_optima "your question"')
 
-    mode = sys.argv[3] if len(sys.argv) == 4 else "rerank"
+    mode = sys.argv[3] if len(sys.argv) == 4 else "combined"
     for rank, r in enumerate(search(sys.argv[2], sys.argv[1], mode=mode), start=1):
         print(f"\n--- {rank}. page {r['page']} ({r['kind']}) score {r['score']:.2f} ---")
         print(r["text"][:500])

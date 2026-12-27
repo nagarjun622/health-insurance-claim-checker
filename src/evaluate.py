@@ -1,37 +1,31 @@
 import csv
 
-from search import search
+from search import MODES, search
 
-TOP_K = 5
+TOP_K = 8
 
 with open("eval/questions.csv", encoding="utf-8-sig") as file:
-    questions = list(csv.DictReader(file))
+    questions = [q for q in csv.DictReader(file) if q["pages"]]
 
-ranks = []
-not_in_policy = []
+# ranks["vector"][0] is where vector search found question 1 (None means missed)
+ranks = {mode: [] for mode in MODES}
+
+print("Position of the first correct page (- means not in the top 8)\n")
+print("Question  " + "".join(f"{mode:>9}" for mode in MODES))
 
 for q in questions:
-    results = search(q["question"], q["policy"], TOP_K)
-
-    if not q["pages"]:
-        not_in_policy.append((q["id"], results[0]["score"]))
-        continue
-
     correct = {int(page) for page in q["pages"].split(";")}
-    found = [r["page"] for r in results]
-    # Position of the first chunk that comes from a correct page
-    rank = next((i for i, page in enumerate(found, start=1) if page in correct), None)
-    ranks.append(rank)
+    line = f"Q{q['id']:<9}"
+    for mode in MODES:
+        found = [r["page"] for r in search(q["question"], q["policy"], TOP_K, mode)]
+        rank = next((i for i, page in enumerate(found, start=1) if page in correct), None)
+        ranks[mode].append(rank)
+        line += f"{rank or '-':>9}"
+    print(line)
 
-    status = f"found at {rank}" if rank else "MISSED"
-    print(f"Q{q['id']:<3} {status:<11} top score {results[0]['score']:.2f}  "
-          f"correct {sorted(correct)}  got {found}")
-
-print("\nQuestions with no answer in the policy:")
-for number, score in not_in_policy:
-    print(f"Q{number:<3} top score {score:.2f}")
-
-print(f"\nScore on {len(ranks)} questions")
-for k in (1, 3, 5):
-    hits = sum(1 for rank in ranks if rank and rank <= k)
-    print(f"Correct page in top {k}: {hits}/{len(ranks)}")
+print(f"\nScore on {len(questions)} questions")
+for k in (1, 3, 5, 8):
+    line = f"Top {k:<6}"
+    for mode in MODES:
+        line += f"{sum(1 for rank in ranks[mode] if rank and rank <= k):>9}"
+    print(line)
