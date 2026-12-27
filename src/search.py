@@ -68,24 +68,32 @@ def hybrid_search(question, policy):
     return sorted(points.items(), key=lambda item: -item[1])
 
 
-def rerank_search(question, policy, candidates=None):
+def rerank_search(question, policy):
     """A second model reads the question with each chunk, then sorts them again."""
-    ids = [i for i, _ in candidates or hybrid_search(question, policy)]
+    ids = [i for i, _ in hybrid_search(question, policy)]
     scores = reranker.predict([(question, chunks[i]["text"]) for i in ids])
     return sorted(zip(ids, map(float, scores)), key=lambda item: -item[1])
 
 
-def combined_search(question, policy):
-    """Take turns between rerank and hybrid, because each finds rules the other misses."""
-    hybrid = hybrid_search(question, policy)
-    reranked = rerank_search(question, policy, hybrid)
+def mixed_search(question, policy):
+    """Rerank, but the best two keyword and meaning matches always keep a place."""
+    vector = vector_search(question, policy)
+    keyword = keyword_search(question, policy)
+    reranked = rerank_search(question, policy)
 
     results, used = [], set()
-    for pair in zip(reranked, hybrid):
-        for i, score in pair:
+
+    def add(found):
+        for i, score in found:
             if i not in used:
                 used.add(i)
                 results.append((i, score))
+
+    for place in range(2):
+        add(reranked[place:place + 1])
+        add(keyword[place:place + 1])
+        add(vector[place:place + 1])
+    add(reranked)
     return results
 
 
@@ -94,11 +102,11 @@ MODES = {
     "keyword": keyword_search,
     "hybrid": hybrid_search,
     "rerank": rerank_search,
-    "combined": combined_search,
+    "mixed": mixed_search,
 }
 
 
-def search(question, policy, top_k=8, mode="rerank"):
+def search(question, policy, top_k=10, mode="mixed"):
     results = MODES[mode](question, policy)[:top_k]
     return [{**chunks[i], "score": score} for i, score in results]
 
