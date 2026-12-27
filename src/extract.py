@@ -1,33 +1,31 @@
-import json
-import re
-from pathlib import Path
+import csv
 
-import pymupdf
+from search import MODES, search
 
-pages = []
+TOP_K = 5
 
-for pdf in sorted(Path("data/policies").glob("*.pdf")):
-    policy_pages = []
+with open("eval/questions.csv", encoding="utf-8-sig") as file:
+    questions = [q for q in csv.DictReader(file) if q["pages"]]
 
-    # Read the PDF one page at a time
-    with pymupdf.open(pdf) as doc:
-        for number, page in enumerate(doc, start=1):
-            policy_pages.append({
-                "policy": pdf.stem,
-                "page": number,
-                "text": page.get_text(),
-            })
+# ranks["vector"][0] is where vector search found question 1 (None means missed)
+ranks = {mode: [] for mode in MODES}
 
-    # Count empty pages and look for the policy ID (UIN)
-    all_text = " ".join(p["text"] for p in policy_pages)
-    empty = sum(not p["text"].strip() for p in policy_pages)
-    uins = sorted(set(re.findall(r"[A-Z]{3}HLIP\d{5}V\d{6}", all_text)))
+print("Position of the first correct page (- means not in the top 5)\n")
+print("Question  " + "".join(f"{mode:>9}" for mode in MODES))
 
-    print(f"{pdf.stem}: {len(policy_pages)} pages, {empty} empty, UIN: {uins}")
-    pages.extend(policy_pages)
+for q in questions:
+    correct = {int(page) for page in q["pages"].split(";")}
+    line = f"Q{q['id']:<9}"
+    for mode in MODES:
+        found = [r["page"] for r in search(q["question"], q["policy"], TOP_K, mode)]
+        rank = next((i for i, page in enumerate(found, start=1) if page in correct), None)
+        ranks[mode].append(rank)
+        line += f"{rank or '-':>9}"
+    print(line)
 
-# Save everything in one file
-Path("data/pages.json").write_text(
-    json.dumps(pages, ensure_ascii=False, indent=2), encoding="utf-8"
-)
-print(f"Saved {len(pages)} pages to data/pages.json")
+print(f"\nScore on {len(questions)} questions")
+for k in (1, 3, 5):
+    line = f"Top {k:<6}"
+    for mode in MODES:
+        line += f"{sum(1 for rank in ranks[mode] if rank and rank <= k):>9}"
+    print(line)

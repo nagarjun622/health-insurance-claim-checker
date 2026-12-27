@@ -10,6 +10,7 @@ from tables import table_to_markdown
 MAX_CHARS = 900       # biggest size of a normal chunk
 OVERLAP_CHARS = 200   # a short last piece is repeated in the next chunk
 TITLE_CHARS = 100     # how much text to take from above a table
+CARRY_CHARS = 250     # how much text to carry over from the page before
 
 
 def clean(text):
@@ -99,6 +100,7 @@ def main():
 
         with pymupdf.open(pdf) as doc:
             repeated = find_repeated(doc)
+            page_before = ""
 
             for page_number, page in enumerate(doc, start=1):
                 # Block type 0 is text, type 1 is a picture
@@ -124,7 +126,16 @@ def main():
                         found.append(("table", f"{title}\n{part}".strip()))
                         table_count += 1
 
-                found += [("text", text) for text in split_text(normal)]
+                texts = split_text(normal)
+
+                # A rule can start on one page and end on the next, so the first
+                # chunk of a page also gets the last words of the page before
+                if texts and page_before:
+                    texts[0] = f"(From page {page_number - 1}: {page_before})\n{texts[0]}"
+                all_text = clean(" ".join(b[4] for b in normal))
+                page_before = all_text[-CARRY_CHARS:]
+
+                found += [("text", text) for text in texts]
 
                 for kind, text in found:
                     chunks.append({
