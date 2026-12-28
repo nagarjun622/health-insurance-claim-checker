@@ -120,6 +120,7 @@ def answer(question, policy):
 
     # Check the LLM: do its sources exist, and is the quote really in one of them?
     used = [results[n - 1] for n in data["sources"] if 1 <= n <= len(results)]
+    data["used"] = used
     data["pages"] = sorted({r["page"] for r in used})
     data["quote_checked"] = quote_exists(data["quote"], [r["text"] for r in used])
     return data
