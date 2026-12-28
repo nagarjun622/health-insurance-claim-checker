@@ -1,9 +1,11 @@
 import csv
 import re
+import sys
 
 from search import MODES, chunks, search
 
 TOP_K = 10
+NAME = sys.argv[1] if len(sys.argv) == 2 else "questions"
 
 
 def simple(text):
@@ -21,7 +23,12 @@ keys = {
     row["id"]: [simple(phrase) for phrase in row["key"].split("|")]
     for row in read_csv("eval/key_phrases.csv")
 }
-questions = [q for q in read_csv("eval/questions.csv") if q["answer"] != "NOT IN POLICY"]
+questions = [q for q in read_csv(f"eval/{NAME}.csv") if q["answer"] != "NOT IN POLICY"]
+
+# A fresh question file has its key phrases in its own "key" column
+for q in questions:
+    if q.get("key"):
+        keys[q["id"]] = [simple(phrase) for phrase in q["key"].split("|")]
 
 
 def is_correct(chunk, question_id):
@@ -32,7 +39,7 @@ def is_correct(chunk, question_id):
 # Check the test itself: every question needs a phrase that exists in its policy
 for q in questions:
     if q["id"] not in keys:
-        raise SystemExit(f"Q{q['id']} has no key phrase in eval/key_phrases.csv")
+        raise SystemExit(f"Q{q['id']} has no key phrase")
     if not any(c["policy"] == q["policy"] and is_correct(c, q["id"]) for c in chunks):
         print(f"WARNING: no chunk contains the key phrase of Q{q['id']}")
 

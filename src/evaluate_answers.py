@@ -1,14 +1,16 @@
 import csv
+import sys
 import time
 from pathlib import Path
 
 from answer import answer
 
-OUTPUT = Path("eval/answers.csv")
-WAIT_SECONDS = 45  # stay under the free limit of tokens per minute
+NAME = sys.argv[1] if len(sys.argv) == 2 else "questions"
+OUTPUT = Path(f"eval/answers_{NAME}.csv")
+WAIT_SECONDS = 60  # stay under the free limit of tokens per minute
 COLUMNS = ["id", "question", "expected", "answer", "rule", "pages", "quote_checked", "found_ok", "correct"]
 
-with open("eval/questions.csv", encoding="utf-8-sig") as file:
+with open(f"eval/{NAME}.csv", encoding="utf-8-sig") as file:
     questions = list(csv.DictReader(file))
 
 # If the run stopped halfway, carry on from there
