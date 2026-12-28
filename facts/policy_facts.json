@@ -1,0 +1,45 @@
+{
+  "arogya_sanjeevani": {
+    "name": "Arogya Sanjeevani (Go Digit)",
+    "uin": "GODHLIP24179V022324",
+    "initial_wait": {"days": 30, "pages": [8]},
+    "pre_existing_wait": {"months": 36, "pages": [8, 19]},
+    "co_payment": {"rules": [{"min_entry_age": 0, "percent": 5}], "pages": [18, 19]},
+    "room_rent": {
+      "pages": [6, 19],
+      "plans": {"Standard": [{"type": "percent", "percent": 2, "maximum": 5000}]}
+    }
+  },
+  "star_family_health_optima": {
+    "name": "Family Health Optima (Star Health)",
+    "uin": "SHAHLIP27046V102627",
+    "initial_wait": {"days": 30, "pages": [33]},
+    "pre_existing_wait": {"months": 36, "pages": [31, 32]},
+    "co_payment": {"rules": [{"min_entry_age": 61, "percent": 20}], "pages": [24]},
+    "room_rent": {
+      "pages": [11],
+      "plans": {
+        "Standard": [
+          {"from": 100000, "to": 200000, "type": "amount", "maximum": 2000},
+          {"from": 300000, "to": 400000, "type": "amount", "maximum": 5000},
+          {"from": 500000, "to": 2500000, "type": "category", "category": "Single Standard A/C Room"}
+        ]
+      }
+    }
+  },
+  "hdfc_optima_secure": {
+    "name": "my:Optima Secure (HDFC ERGO)",
+    "uin": "HDFHLIP25041V062425",
+    "initial_wait": {"days": 30, "pages": [30]},
+    "pre_existing_wait": {"months": 36, "pages": [28], "note": "Some people choose a shorter period of 12 or 24 months. Check your policy schedule."},
+    "co_payment": {"rules": [], "pages": [41], "note": "Check your policy schedule for an aggregate deductible, an amount you agreed to pay first."},
+    "room_rent": {
+      "pages": [11, 25, 50],
+      "plans": {
+        "Optima Secure": [{"type": "actuals"}],
+        "Optima Select": [{"type": "category", "category": "Single Private room"}],
+        "Optima Lite": [{"type": "percent", "percent": 1}]
+      }
+    }
+  }
+}

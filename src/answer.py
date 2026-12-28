@@ -80,7 +80,7 @@ def quote_exists(quote, texts):
     return bool(parts) and any(all(p in simple(t) for p in parts) for t in texts)
 
 
-def ask_llm(messages, tries=3):
+def ask_llm(messages, shape=ANSWER_SHAPE, tries=3):
     """Ask the LLM. Sometimes its reply is not valid JSON, so try again."""
     for attempt in range(1, tries + 1):
         try:
@@ -93,7 +93,7 @@ def ask_llm(messages, tries=3):
                 messages=messages,
                 response_format={
                     "type": "json_schema",
-                    "json_schema": {"name": "policy_answer", "strict": True, "schema": ANSWER_SHAPE},
+                    "json_schema": {"name": "policy_answer", "strict": True, "schema": shape},
                 },
             )
             return json.loads(reply.choices[0].message.content)
