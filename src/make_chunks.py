@@ -93,29 +93,36 @@ def split_text(blocks):
     return chunks
 
 
+def without_carried_text(text):
+    """Leave out the words carried over from the page before."""
+    return text.split("\n", 1)[1] if text.startswith("(From page") else text
+
+
 def add_rule_heading(chunks):
     """Tell each chunk which exclusion rule it continues.
 
     Indian health policies use standard codes Excl01 to Excl18 as rule headings.
     A long list can be far from its heading, so we copy the heading to the chunk.
+    Some lists also have smaller headings, like "ii. 36 Months waiting period".
     """
     code = re.compile(r"Excl\s?(\d\d)")
-    heading, distance, policy = "", 0, None
+    list_heading = re.compile(r"\bi+\.\s*\d+\s?Months waiting period", re.IGNORECASE)
+    heading, months, distance = "", "", 0
 
     for chunk in chunks:
-        if chunk["policy"] != policy:
-            heading, distance, policy = "", 0, chunk["policy"]
         if chunk["kind"] != "text":
             continue
 
         original = chunk["text"]
         # Text carried over from the page before was already counted
-        body = original.split("\n", 1)[1] if original.startswith("(From page") else original
-        codes = list(code.finditer(body))
+        body = without_carried_text(original)
+        # Outside the exclusions section, a code is only a mention and not a heading
+        codes = list(code.finditer(body)) if chunk.get("section") == "exclusions" else []
 
         starts_with_rule = codes and codes[0].start() < 100
         if heading and distance < RULE_CHARS and not starts_with_rule:
-            chunk["text"] = f"(This may continue the rule: {heading})\n{original}"
+            note = f" This list is under: {months}" if months else ""
+            chunk["text"] = f"(This may continue the rule: {heading}.{note})\n{original}"
 
         distance += len(body)
         if codes:
@@ -124,6 +131,47 @@ def add_rule_heading(chunks):
             start = max(0, last.start() - 60)
             heading = body[start: last.end() + 300] if is_heading else ""
             distance = len(body) - last.start()
+            months = ""
+
+        # Remember the last list heading that comes after the last rule code
+        after = body[codes[-1].end():] if codes else body
+        found = list_heading.findall(after)
+        if found:
+            months = found[-1]
+
+
+def mark_exclusions(chunks):
+    """Mark every chunk between the first and the last exclusion code.
+
+    A clause like "Maternity - Code Excl 18: expenses traceable to childbirth" never
+    says "not paid". Only its place in the document tells you that.
+    """
+    first_rule = re.compile(r"Pre-\s?Existing Diseases?\W{0,5}Code\W{0,5}Excl\s?01", re.IGNORECASE)
+    start = next((n for n, c in enumerate(chunks) if first_rule.search(without_carried_text(c["text"]))), None)
+    if start is None:
+        print("  WARNING: no exclusions section found")
+        return
+
+    end = start
+    for n in range(start, len(chunks)):
+        if n - end > 10:  # a code much later is only a mention, not the section
+            break
+        if re.search(r"Excl\s?\d\d", without_carried_text(chunks[n]["text"])):
+            end = n
+
+    # Some exclusions after the last code have no code of their own, so carry on
+    # until the next big heading, such as "SECTION D. GENERAL TERMS AND CLAUSES"
+    next_section = re.compile(r"\bSECTION [A-Z]\b|\bGENERAL (?:TERMS|CONDITIONS|CLAUSES)\b|\bCONDITIONS\b")
+    for n in range(end, min(end + 12, len(chunks))):
+        if next_section.search(without_carried_text(chunks[n]["text"])):
+            end = n
+            break
+    else:
+        print("  WARNING: the end of the exclusions was not found")
+
+    for chunk in chunks[start: end + 1]:
+        chunk["section"] = "exclusions"
+    print(f"  exclusions: pages {chunks[start]['page']} to {chunks[end]['page']}")
 
 
 def main():
@@ -182,6 +230,7 @@ def main():
                     })
 
         added = chunks[before:]
+        mark_exclusions(added)
         add_rule_heading(added)
         longest = max((len(c["text"]) for c in added), default=0)
         print(f"{pdf.stem}: {len(added)} chunks, {table_count} from tables, longest {longest}")

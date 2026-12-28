@@ -73,6 +73,15 @@ def simple(text):
     return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", text).lower())
 
 
+def describe(number, source):
+    """The line above each source. It says if the text is from the exclusions."""
+    label = f"[Source {number}] page {source['page']}"
+    if source.get("section") == "exclusions":
+        label += (" - EXCLUSIONS SECTION: everything listed here is NOT paid, or is not paid until "
+                  "a waiting period ends, unless the text gives an exception")
+    return label
+
+
 def quote_exists(quote, texts):
     """If the quote has gaps (...), every part must be in the same source."""
     parts = [simple(p) for p in re.split(r"\.{3}|…", unicodedata.normalize("NFC", quote))]
@@ -105,7 +114,7 @@ def ask_llm(messages, shape=ANSWER_SHAPE, tries=3):
 def answer(question, policy):
     results = search(question, policy)
     sources = "\n\n".join(
-        f"[Source {n}] page {r['page']}\n{r['text']}" for n, r in enumerate(results, start=1)
+        f"{describe(n, r)}\n{r['text']}" for n, r in enumerate(results, start=1)
     )
 
     data = ask_llm([

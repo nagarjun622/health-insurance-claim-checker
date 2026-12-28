@@ -2,7 +2,7 @@ import argparse
 import re
 from datetime import date
 
-from answer import ask_llm
+from answer import ask_llm, describe
 from rules import (
     FACTS, check_co_payment, check_initial_wait, check_pre_existing, check_room_rent,
     check_treatment_wait, final_verdict, result,
@@ -14,16 +14,18 @@ RULES = """You find the rules for one medical treatment in one Indian health ins
 1. Use only the sources given. Never use outside knowledge about insurance.
 2. Fill in rules_checked first: every rule in the sources that names this treatment or
    illness, or a group it clearly belongs to. Say whether it applies and why.
-3. A list of illnesses belongs to the heading before it. Being on a waiting period list
-   means not covered until that period ends.
+3. A list of illnesses belongs to the heading before it. A treatment named in an
+   EXCLUSIONS SECTION source is never "covered", even if the text does not say "excluded".
 4. Choose status:
    - excluded: a rule says this treatment is not paid, and no exception fits
-   - waiting_period: it is on a list with a waiting period
+   - waiting_period: it is on a list with a waiting period. Choose this even if the
+     period may be over or it was an accident. The program checks the dates itself
    - conditional: it is paid only if certain conditions are met
-   - covered: a rule names this treatment and says it is paid
+   - covered: a source outside the exclusions names this treatment and says it is paid
    - no_rule_found: no source names this treatment or its group
    - unclear: the sources disagree or are cut off
 5. waiting_months is the number of months for this treatment's own list, or 0.
+   If the text shows several, like 24/36, use the heading of the list that names it.
    Ignore the 30 day wait and the wait for pre-existing diseases. They are checked separately.
 6. accident_exempt is true only if the rule says accidents are not affected.
 7. conditions lists what must be true for payment, in simple English.
@@ -81,7 +83,7 @@ def find_sources(treatment, policy, top_k=10):
 def check_treatment(treatment, policy, start, admission, accident):
     """Returns the check, and the policy text it is based on."""
     sources = find_sources(treatment, policy)
-    text = "\n\n".join(f"[Source {n}] page {s['page']}\n{s['text']}" for n, s in enumerate(sources, start=1))
+    text = "\n\n".join(f"{describe(n, s)}\n{s['text']}" for n, s in enumerate(sources, start=1))
     cause = "an accident" if accident else "an illness, not an accident"
     found = ask_llm(
         [
@@ -116,6 +118,11 @@ def check_treatment(treatment, policy, start, admission, accident):
         conditions = "; ".join(found["conditions"])
         message = found["reason"] + (f" Conditions: {conditions}." if conditions else "")
         return result(name, "unclear", message, pages), used
+
+    # Safety check: "covered" cannot be based on text from the exclusions section
+    if any(s.get("section") == "exclusions" for s in used):
+        return result(name, "unclear", "This treatment is mentioned in the policy's exclusions. "
+                      "Read the policy text below and ask your insurer.", pages), used
     return result(name, "pass", found["reason"], pages), used
 
 

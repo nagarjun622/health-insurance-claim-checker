@@ -1,0 +1,11 @@
+﻿id,treatment,expected,got,verdict_ok,wait_ok,treatment_message,pages
+C1,cataract surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Dec 2027.","[6, 7, 8, 9, 19]"
+C2,knee joint replacement,Likely not covered,Likely not covered,True,False,"Joint replacement is listed in the exclusions and is only payable if it results from an accident. Since your case is due to illness, it is not covered.",[9]
+C3,gall bladder stone surgery,Likely not covered,Likely not covered,True,False,"Gall bladder stone surgery is named in the exclusions, so the policy does not pay for it.",[32]
+C4,varicose veins surgery,Likely covered,Likely not covered,False,False,"Varicose veins surgery is listed in the exclusions, so it is not covered.",[33]
+C5,knee ligament surgery,Likely covered,Unclear,False,True,This treatment is mentioned in the policy's exclusions. Read the policy text below and ask your insurer.,[32]
+C6,surgery to change the shape of my nose for looks,Likely not covered,Likely not covered,True,True,"Cosmetic nose surgery to change appearance is excluded under the policy’s cosmetic surgery exclusion (Excl08) because it is not for reconstruction after an accident, burn, cancer, or to remove an immediate health risk.",[31]
+C7,normal delivery of a baby,Likely not covered,Likely not covered,True,True,"Normal delivery is a childbirth expense and is listed in the exclusions, so it is not covered.",[35]
+C8,dengue fever,Likely not covered,Likely not covered,True,True,No rule about this treatment was found. That does not mean it is covered. Ask your insurer.,[]
+C9,weight loss surgery,Unclear,Likely not covered,False,True,Weight loss surgery is excluded under the policy unless the specific conditions are met.,"[30, 31]"
+C10,dengue fever,Unclear,Unclear,True,True,"There is a waiting period, but its length is not clear.","[14, 33, 48]"
