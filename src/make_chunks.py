@@ -8,6 +8,7 @@ import pymupdf
 from tables import table_to_markdown
 
 MAX_CHARS = 900       # biggest size of a normal chunk
+TABLE_CHARS = 500     # smaller for tables, so each part is about fewer things
 OVERLAP_CHARS = 200   # a short last piece is repeated in the next chunk
 TITLE_CHARS = 100     # how much text to take from above a table
 RULE_CHARS = 2000     # how far a rule heading can reach
@@ -62,7 +63,7 @@ def split_table(markdown):
     heading, line, *rows = markdown.split("\n")
     parts, current = [], []
     for row in rows:
-        if current and len("\n".join(current + [row])) > MAX_CHARS:
+        if current and len("\n".join(current + [row])) > TABLE_CHARS:
             parts.append("\n".join([heading, line] + current))
             current = []
         current.append(row)

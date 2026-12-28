@@ -5,7 +5,7 @@ import sys
 import unicodedata
 
 from dotenv import load_dotenv
-from groq import Groq
+from groq import BadRequestError, Groq
 
 from search import search
 
@@ -80,27 +80,38 @@ def quote_exists(quote, texts):
     return bool(parts) and any(all(p in simple(t) for p in parts) for t in texts)
 
 
+def ask_llm(messages, tries=3):
+    """Ask the LLM. Sometimes its reply is not valid JSON, so try again."""
+    for attempt in range(1, tries + 1):
+        try:
+            reply = Groq().chat.completions.create(
+                model=LLM_NAME,
+                temperature=0,
+                # Less thinking on a retry leaves more room for the answer
+                reasoning_effort="medium" if attempt == 1 else "low",
+                max_completion_tokens=2500,
+                messages=messages,
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "policy_answer", "strict": True, "schema": ANSWER_SHAPE},
+                },
+            )
+            return json.loads(reply.choices[0].message.content)
+        except (BadRequestError, json.JSONDecodeError):
+            if attempt == tries:
+                raise
+
+
 def answer(question, policy):
     results = search(question, policy)
     sources = "\n\n".join(
         f"[Source {n}] page {r['page']}\n{r['text']}" for n, r in enumerate(results, start=1)
     )
 
-    reply = Groq().chat.completions.create(
-        model=LLM_NAME,
-        temperature=0,
-        reasoning_effort="medium",
-        max_completion_tokens=2500,
-        messages=[
-            {"role": "system", "content": RULES},
-            {"role": "user", "content": f"{sources}\n\nQuestion: {question}"},
-        ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {"name": "policy_answer", "strict": True, "schema": ANSWER_SHAPE},
-        },
-    )
-    data = json.loads(reply.choices[0].message.content)
+    data = ask_llm([
+        {"role": "system", "content": RULES},
+        {"role": "user", "content": f"{sources}\n\nQuestion: {question}"},
+    ])
 
     data["rule"] = "; ".join(
         f"{r['rule']} ({'applies' if r['applies'] else 'does not apply'}: {r['why']})"

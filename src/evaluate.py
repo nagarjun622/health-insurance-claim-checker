@@ -1,7 +1,11 @@
 import csv
+import json
 import re
 import sys
+import time
+from pathlib import Path
 
+from rewrite import rewrite
 from search import MODES, chunks, search
 
 TOP_K = 10
@@ -43,23 +47,39 @@ for q in questions:
     if not any(c["policy"] == q["policy"] and is_correct(c, q["id"]) for c in chunks):
         print(f"WARNING: no chunk contains the key phrase of Q{q['id']}")
 
-ranks = {mode: [] for mode in MODES}
+# Rewrite each question once and keep it, so the test gives the same result every time
+REWRITES = Path("eval/rewrites.json")
+rewrites = json.loads(REWRITES.read_text(encoding="utf-8")) if REWRITES.exists() else {}
+for q in questions:
+    if q["question"] not in rewrites:
+        new = rewrite(q["question"])
+        if new:
+            rewrites[q["question"]] = new
+            print(f"Q{q['id']}: {new}", flush=True)
+            REWRITES.write_text(json.dumps(rewrites, ensure_ascii=False, indent=2), encoding="utf-8")
+        time.sleep(7)  # stay under 10 requests a minute
+
+COLUMNS = [*MODES, "rewritten"]
+ranks = {mode: [] for mode in COLUMNS}
 
 print(f"\nPosition of the first chunk with the correct rule (- means not in the top {TOP_K})\n")
-print("Question  " + "".join(f"{mode:>9}" for mode in MODES))
+print("Question  " + "".join(f"{mode:>10}" for mode in COLUMNS))
 
 for q in questions:
     line = f"Q{q['id']:<9}"
-    for mode in MODES:
-        found = search(q["question"], q["policy"], TOP_K, mode)
+    for mode in COLUMNS:
+        if mode == "rewritten":
+            found = search(q["question"], q["policy"], TOP_K, rewritten=rewrites.get(q["question"]))
+        else:
+            found = search(q["question"], q["policy"], TOP_K, mode)
         rank = next((n for n, c in enumerate(found, start=1) if is_correct(c, q["id"])), None)
         ranks[mode].append(rank)
-        line += f"{rank or '-':>9}"
+        line += f"{rank or '-':>10}"
     print(line)
 
 print(f"\nScore on {len(questions)} questions")
 for k in (1, 3, 5, 8, 10):
     line = f"Top {k:<6}"
-    for mode in MODES:
-        line += f"{sum(1 for rank in ranks[mode] if rank and rank <= k):>9}"
+    for mode in COLUMNS:
+        line += f"{sum(1 for rank in ranks[mode] if rank and rank <= k):>10}"
     print(line)
