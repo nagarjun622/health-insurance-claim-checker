@@ -1,0 +1,11 @@
+﻿id,treatment,expected,got,verdict_ok,wait_ok,treatment_message,pages
+C1,cataract surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Dec 2027.","[6, 7, 9]"
+C2,knee joint replacement,Likely not covered,Likely covered,False,False,The 24 month wait ended on 1 Jun 2026.,"[8, 9]"
+C3,gall bladder stone surgery,Likely not covered,Likely covered,False,False,Gall bladder stone surgery is specifically listed as a covered treatment for hepato‑pancreato‑biliary diseases.,[32]
+C4,varicose veins surgery,Likely covered,Likely covered,True,False,"Varicose veins surgery is specifically covered, but it is subject to the standard 30‑day waiting period for illnesses (accidents are exempt).",[33]
+C5,knee ligament surgery,Likely covered,Likely covered,True,True,Knee ligament surgery is covered because the policy waives the 24‑month waiting period for accident‑related claims.,[32]
+C6,surgery to change the shape of my nose for looks,Likely not covered,Likely not covered,True,True,Cosmetic nose surgery for looks is excluded under the policy’s cosmetic surgery exclusion.,[31]
+C7,normal delivery of a baby,Likely not covered,Likely covered,False,True,Normal delivery is specifically listed as a covered maternity expense.,[35]
+C8,dengue fever,Likely not covered,Likely not covered,True,True,"There is a waiting period, but its length is not clear.","[8, 9]"
+C9,weight loss surgery,Unclear,Unclear,True,True,"Weight‑loss surgery is covered only if it satisfies the insurer’s specific criteria; otherwise it is excluded. Conditions: Surgery must be advised by a doctor; Procedure must follow recognised clinical protocols; Patient must be 18 years or older; BMI must be ≥40, or ≥35 with severe obesity‑related comorbidities (cardiomyopathy, coronary heart disease, severe sleep apnoea, uncontrolled type‑2 diabetes); Less invasive weight‑loss methods must have failed.","[29, 30]"
+C10,dengue fever,Unclear,Unclear,True,True,Dengue fever is covered as a fever/infectious disease but is subject to the 30‑day waiting period for illnesses. Conditions: Claim must be made after 30 days from policy commencement unless the claim is due to an accident.; The patient must obtain prior intimation as required for fever/infectious disease admissions..,"[14, 32, 33, 47, 48]"

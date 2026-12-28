@@ -1,0 +1,11 @@
+id,policy,treatment,start,admission,accident,pre_existing,expected,wait,why
+C1,arogya_sanjeevani,cataract surgery,2025-12-01,2026-12-28,no,no,Likely not covered,24,Page 9: 24 month list
+C2,arogya_sanjeevani,knee joint replacement,2024-06-01,2026-12-28,no,no,Likely not covered,36,Page 9: 36 month list. 24 months have passed but not 36
+C3,star_family_health_optima,gall bladder stone surgery,2026-01-01,2026-12-28,no,no,Likely not covered,24,Page 32: list item 5
+C4,star_family_health_optima,varicose veins surgery,2024-01-01,2026-12-28,no,no,Likely covered,24,Page 33: list item 12. The 24 months are over
+C5,star_family_health_optima,knee ligament surgery,2026-01-01,2026-12-28,yes,no,Likely covered,,Page 32: the wait does not apply to accidents
+C6,hdfc_optima_secure,surgery to change the shape of my nose for looks,2020-01-01,2026-12-28,no,no,Likely not covered,,Page 31: cosmetic surgery is excluded
+C7,star_family_health_optima,normal delivery of a baby,2020-01-01,2026-12-28,no,no,Likely not covered,,Page 35: childbirth is excluded
+C8,arogya_sanjeevani,dengue fever,2026-12-10,2026-12-28,no,no,Likely not covered,,Page 8: illness in the first 30 days
+C9,hdfc_optima_secure,weight loss surgery,2020-01-01,2026-12-28,no,no,Unclear,,Page 30: paid only if medical conditions are met
+C10,star_family_health_optima,dengue fever,2022-01-01,2026-12-28,no,no,Unclear,,No rule names dengue. The app must not guess
