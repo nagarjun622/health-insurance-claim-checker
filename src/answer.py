@@ -74,12 +74,18 @@ def simple(text):
 
 
 def describe(number, source):
-    """The line above each source. It says if the text is from the exclusions."""
+    """The line above each source. It says what kind of rule the text is."""
     label = f"[Source {number}] page {source['page']}"
-    if source.get("section") == "exclusions":
-        label += (" - EXCLUSIONS SECTION: everything listed here is NOT paid, or is not paid until "
-                  "a waiting period ends, unless the text gives an exception")
-    return label
+    rule = source.get("rule")
+    if rule is None:
+        return label
+    if rule == 2:
+        months = source.get("wait_months")
+        return label + (" - WAITING PERIOD LIST: these treatments are paid only after "
+                        f"{months or 'the stated number of'} months. They are not excluded forever")
+    if rule in (1, 3):
+        return label + " - WAITING PERIOD RULE: not paid until this period ends"
+    return label + " - EXCLUSION: not paid, unless the text gives an exception that fits"
 
 
 def quote_exists(quote, texts):

@@ -1,0 +1,11 @@
+﻿id,treatment,expected,got,verdict_ok,wait_ok,treatment_message,pages
+C1,cataract surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Dec 2027.","[6, 9, 19]"
+C2,knee joint replacement,Likely not covered,Likely not covered,True,True,"This treatment has a 36 month wait, which ends on 1 Jun 2027.",[9]
+C3,gall bladder stone surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Jan 2028.",[32]
+C4,varicose veins surgery,Likely covered,Likely covered,True,True,The 24 month wait ended on 1 Jan 2026.,[33]
+C5,knee ligament surgery,Likely covered,Unclear,False,True,No rule about this treatment was found. That does not mean it is covered. Ask your insurer.,[]
+C6,surgery to change the shape of my nose for looks,Likely not covered,Likely not covered,True,True,"The surgery is considered cosmetic and is excluded unless it is for reconstruction after an accident, burn, cancer, or to remove an immediate health risk, which does not apply here.",[31]
+C7,normal delivery of a baby,Likely not covered,Likely not covered,True,True,"Normal delivery is listed under the maternity exclusion, so it is not covered.","[19, 33, 35]"
+C8,dengue fever,Likely not covered,Likely not covered,True,True,No rule about this treatment was found. That does not mean it is covered. Ask your insurer.,[]
+C9,weight loss surgery,Unclear,Unclear,True,True,"Weight loss surgery is excluded unless all the listed conditions are satisfied. (1) Surgery must be advised by a doctor. (2) The procedure must be supported by clinical protocols. (3) Member must be 18 years or older. (4) BMI must be ≥40, or BMI ≥35 with at least one severe comorbidity (obesity‑related cardiomyopathy, coronary heart disease, severe sleep apnoea, or uncontrolled type‑2 diabetes).",[30]
+C10,dengue fever,Unclear,Likely covered,False,True,"Dengue fever is covered because it is included in the ""Fever and infectious diseases"" category that the policy pays for under Home Care Treatment.","[14, 48]"

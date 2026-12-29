@@ -22,10 +22,10 @@ def load():
     import answer
     import claim_check
     import rules
-    return claim_check.check_claim, answer.answer, rules.FACTS
+    return claim_check.check_claim, answer.answer, rules.FACTS, claim_check.without_notes
 
 
-check_claim, answer_question, FACTS = load()
+check_claim, answer_question, FACTS, without_notes = load()
 
 if not os.getenv("GROQ_API_KEY"):
     st.error("GROQ_API_KEY is missing. Add it to the .env file and restart the app.")
@@ -63,14 +63,6 @@ def page_text(pages):
     if not pages:
         return ""
     return f"PDF page {', '.join(map(str, pages))}"
-
-
-def without_notes(text):
-    """Remove the helper lines that were added to a chunk for the search."""
-    lines = text.split("\n")
-    while len(lines) > 1 and lines[0].startswith(("(This may continue", "(From page")):
-        lines.pop(0)
-    return "\n".join(lines)
 
 
 def show_sources(sources):
