@@ -2,7 +2,7 @@
 
 Checks whether a hospital treatment is likely covered by an Indian health insurance policy, and shows the page the answer comes from.
 
-**[Try the app](https://health-insurance-claim-checker.streamlit.app/)** (the first load can take 2 to 3 minutes)
+##**[Try the app](https://health-insurance-claim-checker.streamlit.app/)** 
 
 | Enter the claim | See the answer, with page numbers |
 |---|---|
