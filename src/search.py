@@ -1,13 +1,13 @@
 import json
 import re
 import sys
-from pathlib import Path
 
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from build_index import MODEL_NAME
+from data_files import data_file
 
 # This model works better when a question starts with this sentence
 QUESTION_START = "Represent this sentence for searching relevant passages: "
@@ -20,8 +20,8 @@ COMMON_WORDS = set(
     "me my not of on or that the their they this to was what when which will with you your".split()
 )
 
-chunks = json.loads(Path("data/chunks.json").read_text(encoding="utf-8"))
-vectors = np.load("data/vectors.npy")
+chunks = json.loads(data_file("chunks.json").read_text(encoding="utf-8"))
+vectors = np.load(data_file("vectors.npy"))
 if len(chunks) != len(vectors):
     sys.exit("Chunks and vectors do not match. Run: python src\\build_index.py")
 

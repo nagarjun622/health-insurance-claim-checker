@@ -9,10 +9,11 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 st.set_page_config(page_title="Health Insurance Claim Checker", page_icon="🩺")
 
-# On Streamlit Cloud the key is in "secrets". On your laptop it is in .env
+# On Streamlit Cloud the keys are in "secrets". On your laptop they are in .env
 try:
-    if "GROQ_API_KEY" in st.secrets:
-        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+    for name in ("GROQ_API_KEY", "HF_TOKEN", "DATA_REPO"):
+        if name in st.secrets:
+            os.environ[name] = st.secrets[name]
 except FileNotFoundError:
     pass
 
