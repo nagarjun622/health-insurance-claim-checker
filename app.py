@@ -11,7 +11,7 @@ st.set_page_config(page_title="Health Insurance Claim Checker", page_icon="🩺"
 
 # On Streamlit Cloud the keys are in "secrets". On your laptop they are in .env
 try:
-    for name in ("GROQ_API_KEY", "HF_TOKEN", "DATA_REPO"):
+    for name in ("GROQ_API_KEY", "DATA_KEY"):
         if name in st.secrets:
             os.environ[name] = st.secrets[name]
 except FileNotFoundError:

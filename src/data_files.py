@@ -1,16 +1,35 @@
-"""Finds the data files: on your laptop in data/, or online in a private Hugging Face dataset."""
+"""Finds the data files: on your laptop in data/, or online in one locked file.
+
+The policy text belongs to the insurers, so it is not public. pack_data.py locks it in
+data_online.enc, and only the app has the key (DATA_KEY).
+"""
+import io
 import os
+import tempfile
+import zipfile
 from pathlib import Path
+
+LOCKED_FILE = Path(__file__).parent.parent / "data_online.enc"
+_unlocked = None  # the folder with the unlocked files, so we unlock only once
 
 
 def data_file(name):
+    global _unlocked
+
     local = Path("data") / name
     if local.exists():
         return local
 
-    repo, token = os.getenv("DATA_REPO"), os.getenv("HF_TOKEN")
-    if not repo or not token:
-        raise RuntimeError(f"data/{name} was not found, and DATA_REPO or HF_TOKEN is not set.")
+    if _unlocked is None:
+        key = os.getenv("DATA_KEY")
+        if not key or not LOCKED_FILE.exists():
+            raise RuntimeError(f"data/{name} was not found, and DATA_KEY or {LOCKED_FILE.name} is missing.")
 
-    from huggingface_hub import hf_hub_download
-    return Path(hf_hub_download(repo_id=repo, filename=name, repo_type="dataset", token=token))
+        from cryptography.fernet import Fernet
+        content = Fernet(key.strip().encode()).decrypt(LOCKED_FILE.read_bytes())
+        folder = Path(tempfile.mkdtemp())
+        with zipfile.ZipFile(io.BytesIO(content)) as files:
+            files.extractall(folder)
+        _unlocked = folder
+
+    return _unlocked / name

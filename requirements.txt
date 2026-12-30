@@ -5,5 +5,5 @@ numpy
 rank-bm25
 groq
 python-dotenv
-huggingface-hub
+cryptography
 streamlit
