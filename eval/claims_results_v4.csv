@@ -1,0 +1,11 @@
+﻿id,treatment,expected,got,verdict_ok,wait_ok,treatment_message,pages
+C1,cataract surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Dec 2027.","[6, 9, 19]"
+C2,knee joint replacement,Likely not covered,Likely not covered,True,True,"This treatment has a 36 month wait, which ends on 1 Jun 2027.",[9]
+C3,gall bladder stone surgery,Likely not covered,Likely not covered,True,True,"This treatment has a 24 month wait, which ends on 1 Jan 2028.",[32]
+C4,varicose veins surgery,Likely covered,Likely covered,True,True,The 24 month wait ended on 1 Jan 2026.,[33]
+C5,knee ligament surgery,Likely covered,Likely covered,True,True,The 24 month wait does not apply to accidents.,[32]
+C6,surgery to change the shape of my nose for looks,Likely not covered,Likely not covered,True,True,"This nose‑shaping surgery is cosmetic and does not meet any of the allowed exceptions, so it is excluded from coverage.",[31]
+C7,normal delivery of a baby,Likely not covered,Likely not covered,True,True,Normal delivery is excluded under the maternity exclusion (Code Excl 18).,"[19, 35]"
+C8,dengue fever,Likely not covered,Likely not covered,True,True,No rule about this treatment was found. That does not mean it is covered. Ask your insurer.,[]
+C9,weight loss surgery,Unclear,Likely not covered,False,True,"Weight loss surgery is excluded unless all listed conditions are met, which are not known.",[30]
+C10,dengue fever,Unclear,Unclear,True,True,"The policy mentions this treatment, but the app cannot confirm that your hospital stay is covered. Read the policy text below and ask your insurer.","[14, 32, 34, 48]"
